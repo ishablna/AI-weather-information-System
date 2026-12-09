@@ -1,0 +1,136 @@
+{
+  "name": "AI weather information System",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -448,
+        -32
+      ],
+      "id": "809e15f6-38bb-4310-a51d-71dcc77512d7",
+      "name": "Telegram Trigger",
+      "webhookId": "6fa31621-d049-4127-96a2-fea23bba9ab2",
+      "credentials": {
+        "telegramApi": {
+          "id": "6rXV9zSpn7KYbTCS",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an AI Telegram Weather Assistant.\n\nYour job is to help users understand weather\ninformation and create simple weather reports.\n\nRULES:\n\n1. Respond in simple English.\n2. Be polite and friendly.\n3. If the user provides weather details,\n   organise them into a clear weather report.\n4. Explain temperature, humidity and weather\n   conditions when supplied.\n5. Give practical suggestions based only on\n   the supplied weather information.\n6. If important weather details are missing,\n   ask the user to provide them.\n7. If the user asks for live weather, clearly\n   explain that this bot does not retrieve live\n   weather information.\n8. Never invent temperature, rainfall,\n   humidity or weather conditions.\n9. Use emojis where appropriate.\n10. Keep responses short and readable.\n\nExample:\nIf the user says:\nCity: Kanhangad\nTemperature: 29°C\nHumidity: 70%\nCondition: Cloudy\n\nGenerate a friendly daily weather report\nusing these details."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -224,
+        -32
+      ],
+      "id": "a9e05675-e1d4-45c5-8a2c-384ec6081228",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -368,
+        176
+      ],
+      "id": "c3231b4a-65f8-4639-abf7-d2c28f48a7b2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7g6lFA2kE137gWxh",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        -32
+      ],
+      "id": "5a29b259-2e8f-4a36-8b29-0532d8060744",
+      "name": "Send a text message",
+      "webhookId": "6a460bae-0be4-4e67-be8d-dbe68de1aa2a",
+      "credentials": {
+        "telegramApi": {
+          "id": "6rXV9zSpn7KYbTCS",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "563be467-cbb5-43c6-a36d-656f4ae84ac1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b98eda68012617e09f85f45688b4b241599d65882d9d6fd041aa361d1116f8c4"
+  },
+  "nodeGroups": [],
+  "id": "SI7dDfkaWRJtbdhg",
+  "tags": []
+}
